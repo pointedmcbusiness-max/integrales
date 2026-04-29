@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integración — PAU Andalucía 2º Bach</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --ink: #1a1410;
+    --paper: #faf7f2;
+    --cream: #f2ede4;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --rust: #8b3a0f;
+    --teal: #1b5e6b;
+    --teal-light: #2a7d8e;
+    --muted: #6b6259;
+    --border: #d6cfc4;
+    --highlight: #fff8e7;
+    --formula-bg: #1a1410;
+    --formula-fg: #f0e6c8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--ink);
+    color: var(--formula-fg);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 40px,
+      rgba(184,134,11,0.04) 40px, rgba(184,134,11,0.04) 41px
+    );
+  }
+  .header-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+  header h1 span { color: var(--gold-light); }
+  .header-sub {
+    font-size: 0.95rem;
+    color: #a09080;
+    font-style: italic;
+  }
+  .badge-row {
+    display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap;
+  }
+  .badge {
+    background: rgba(184,134,11,0.15);
+    border: 1px solid rgba(184,134,11,0.4);
+    color: var(--gold-light);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.75rem;
+    border-radius: 2px;
+  }
+
+  /* ─── NAV TABS ─── */
+  nav {
+    background: var(--cream);
+    border-bottom: 2px solid var(--border);
+    display: flex; overflow-x: auto;
+    position: sticky; top: 0; z-index: 100;
+  }
+  nav button {
+    background: none; border: none; cursor: pointer;
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 0.9rem 1.4rem;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    position: relative; top: 2px;
+  }
+  nav button:hover { color: var(--teal); }
+  nav button.active {
+    color: var(--teal);
+    border-bottom-color: var(--teal);
+    font-weight: 600;
+  }
+
+  /* ─── LAYOUT ─── */
+  main { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ─── TYPOGRAPHY ─── */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--gold);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-title .num {
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+  }
+  .section-intro {
+    font-style: italic;
+    color: var(--muted);
+    margin: 1rem 0 2rem;
+    font-size: 0.95rem;
+    border-left: 3px solid var(--border);
+    padding-left: 1rem;
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--teal);
+    margin: 2rem 0 0.75rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  h3::before { content: '◆'; font-size: 0.6rem; color: var(--gold); }
+
+  h4 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--rust);
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  p { margin-bottom: 0.75rem; }
+
+  /* ─── FORMULA BLOCKS ─── */
+  .formula-block {
+    background: var(--formula-bg);
+    color: var(--formula-fg);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+    font-size: 1.05rem;
+    text-align: center;
+    position: relative;
+  }
+  .formula-block .formula-label {
+    position: absolute; top: 0.4rem; right: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .formula-block .katex { color: #f0e6c8; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+    border-left: 4px solid var(--teal);
+  }
+  .card.gold { border-left-color: var(--gold); }
+  .card.rust { border-left-color: var(--rust); }
+  .card.tip {
+    background: var(--highlight);
+    border-color: var(--gold);
+    border-left-color: var(--gold-light);
+  }
+  .card-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.6rem;
+  }
+  .card.gold .card-title { color: var(--gold); }
+  .card.rust .card-title { color: var(--rust); }
+
+  /* ─── TABLE ─── */
+  .math-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+    background: white;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .math-table thead tr { background: var(--ink); color: var(--formula-fg); }
+  .math-table thead th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .math-table tbody tr:nth-child(even) { background: var(--cream); }
+  .math-table tbody td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .math-table tbody td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--teal);
+    font-weight: 600;
+  }
+
+  /* ─── ALPES BOX ─── */
+  .alpes-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+  .alpes-cell {
+    border-radius: 6px;
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+  }
+  .alpes-letter {
+    font-size: 2rem; font-weight: 900; line-height: 1;
+    display: block; margin-bottom: 0.25rem;
+  }
+  .alpes-word { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; display: block; }
+  .alpes-example { font-size: 0.65rem; color: rgba(255,255,255,0.75); font-style: italic; margin-top: 0.2rem; display: block; }
+  .alpes-a { background: #2a4a6b; color: white; }
+  .alpes-l { background: #3d6b4a; color: white; }
+  .alpes-p { background: #6b3a2a; color: white; }
+  .alpes-e { background: #1b5e6b; color: white; }
+  .alpes-s { background: #5a3d6b; color: white; }
+
+  /* ─── STEPS ─── */
+  .steps { list-style: none; counter-reset: steps; }
+  .steps li {
+    counter-increment: steps;
+    display: flex; gap: 1rem;
+    margin-bottom: 0.75rem;
+    align-items: flex-start;
+  }
+  .steps li::before {
+    content: counter(steps);
+    background: var(--teal);
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    width: 1.6rem; height: 1.6rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 0.1rem;
+  }
+
+  /* ─── EXAMPLE ─── */
+  .example-box {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.25rem 0;
+  }
+  .example-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rust);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .example-box .step-line {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin: 0.4rem 0;
+    font-size: 0.92rem;
+  }
+  .step-line .arrow { color: var(--muted); font-size: 0.8rem; }
+
+  /* ─── WARNING / NOTE ─── */
+  .note {
+    background: #fff8e7;
+    border: 1px solid #e0c96a;
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+    margin: 0.75rem 0;
+    display: flex; gap: 0.5rem;
+  }
+  .note::before { content: '⚠'; font-size: 1rem; flex-shrink: 0; }
+
+  /* ─── GRID 2-COL ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .alpes-grid { grid-template-columns: repeat(3,1fr); } }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    border: none; border-top: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+
+  /* ─── CHEATSHEET ─── */
+  .cheat-group { margin-bottom: 1.5rem; }
+  .cheat-group h4 { margin-top: 0; }
+
+  /* ─── SCROLL HINT ─── */
+  .scroll-hint {
+    font-size: 0.75rem; color: var(--muted);
+    text-align: right; margin-bottom: 0.25rem;
+  }
+
+  /* ─── KATEX OVERRIDES ─── */
+  .katex-display { margin: 0.5rem 0; overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">PAU Andalucía · LOMLOE · 2º Bachillerato</div>
+  <h1>Bloque de <span>Integración</span></h1>
+  <p class="header-sub">Integral indefinida · Integral definida · Aplicaciones geométricas</p>
+  <div class="badge-row">
+    <span class="badge">Inmediatas</span>
+    <span class="badge">Por partes · ALPES</span>
+    <span class="badge">Regla de Barrow</span>
+    <span class="badge">Áreas</span>
+    <span class="badge">Volúmenes</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="show('inmediatas',this)">① Inmediatas</button>
+  <button onclick="show('partes',this)">② Por partes</button>
+  <button onclick="show('definida',this)">③ Integral definida</button>
+  <button onclick="show('areas',this)">④ Áreas</button>
+  <button onclick="show('volumenes',this)">⑤ Volúmenes</button>
+  <button onclick="show('cheatsheet',this)">📋 Formulario</button>
+</nav>
+
+<main>
+
+<!-- ══════════════════════════════════
+     SECCIÓN 1 · INMEDIATAS
+══════════════════════════════════ -->
+<div id="inmediatas" class="section active">
+  <h2 class="section-title"><span class="num">01</span>Integrales Inmediatas</h2>
+  <p class="section-intro">Todas las técnicas de integración consisten en transformar el integrando hasta reconocer una integral inmediata. El dominio de estas formas básicas es imprescindible.</p>
+
+  <div class="card tip">
+    <div class="card-title">🧠 Idea clave</div>
+    <p>Si <em>f</em> es la función entera, la forma <strong>simple</strong> integra directamente. Si aparece la <strong>derivada</strong> de una función compuesta multiplicando, usamos la forma <strong>compuesta</strong> (regla de la cadena inversa).</p>
+  </div>
+
+  <h3>Potencial y Logarítmica</h3>
+  <div class="scroll-hint">← desplaza si necesitas →</div>
+  <table class="math-table">
+    <thead><tr><th>Tipo</th><th>Forma simple</th><th>Forma compuesta</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Potencial (n ≠ −1)</td>
+        <td>\(\displaystyle\int x^n\,dx = \frac{x^{n+1}}{n+1}+C\)</td>
+        <td>\(\displaystyle\int f^n\cdot f'\,dx = \frac{f^{n+1}}{n+1}+C\)</td>
+      </tr>
+      <tr>
+        <td>Logarítmica (n = −1)</td>
+        <td>\(\displaystyle\int \frac{1}{x}\,dx = \ln|x|+C\)</td>
+        <td>\(\displaystyle\int \frac{f'}{f}\,dx = \ln|f|+C\)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Exponenciales</h3>
+  <table class="math-table">
+    <thead><tr><th>Tipo</th><th>Forma simple</th><th>Forma compuesta</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Base e</td>
+        <td>\(\displaystyle\int e^x\,dx = e^x+C\)</td>
+        <td>\(\displaystyle\int f'\cdot e^f\,dx = e^f+C\)</td>
+      </tr>
+      <tr>
+        <td>Base a</td>
+        <td>\(\displaystyle\int a^x\,dx = \frac{a^x}{\ln a}+C\)</td>
+        <td>\(\displaystyle\int f'\cdot a^f\,dx = \frac{a^f}{\ln a}+C\)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Trigonométricas</h3>
+  <table class="math-table">
+    <thead><tr><th>Tipo</th><th>Forma simple</th><th>Forma compuesta</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Seno</td>
+        <td>\(\displaystyle\int \cos x\,dx = \text{sen}\,x+C\)</td>
+        <td>\(\displaystyle\int f'\cos f\,dx = \text{sen}\,f+C\)</td>
+      </tr>
+      <tr>
+        <td>Coseno</td>
+        <td>\(\displaystyle\int \text{sen}\,x\,dx = -\cos x+C\)</td>
+        <td>\(\displaystyle\int f'\,\text{sen}\,f\,dx = -\cos f+C\)</td>
+      </tr>
+      <tr>
+        <td>Tangente</td>
+        <td>\(\displaystyle\int \frac{1}{\cos^2 x}\,dx = \text{tg}\,x+C\)</td>
+        <td>\(\displaystyle\int \frac{f'}{\cos^2 f}\,dx = \text{tg}\,f+C\)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Funciones Inversas Trigonométricas</h3>
+  <table class="math-table">
+    <thead><tr><th>Tipo</th><th>Forma simple</th><th>Forma compuesta</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Arcoseno</td>
+        <td>\(\displaystyle\int \frac{1}{\sqrt{1-x^2}}\,dx = \arcsen\,x+C\)</td>
+        <td>\(\displaystyle\int \frac{f'}{\sqrt{1-f^2}}\,dx = \arcsen\,f+C\)</td>
+      </tr>
+      <tr>
+        <td>Arcoseno generalizado</td>
+        <td>\(\displaystyle\int \frac{1}{\sqrt{a^2-x^2}}\,dx = \arcsen\frac{x}{a}+C\)</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>Arcotangente</td>
+        <td>\(\displaystyle\int \frac{1}{1+x^2}\,dx = \text{arctg}\,x+C\)</td>
+        <td>\(\displaystyle\int \frac{f'}{1+f^2}\,dx = \text{arctg}\,f+C\)</td>
+      </tr>
+      <tr>
+        <td>Arcotangente generalizada</td>
+        <td>\(\displaystyle\int \frac{1}{a^2+x^2}\,dx = \frac{1}{a}\,\text{arctg}\frac{x}{a}+C\)</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <h3>Propiedades de la integración</h3>
+  <div class="grid-2">
+    <div class="card gold">
+      <div class="card-title">Linealidad — Suma y resta</div>
+      <p>\(\displaystyle\int [f(x)\pm g(x)]\,dx = \int f\,dx \pm \int g\,dx\)</p>
+    </div>
+    <div class="card gold">
+      <div class="card-title">Linealidad — Factor constante</div>
+      <p>\(\displaystyle\int k\cdot f(x)\,dx = k\int f(x)\,dx\)</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <h3>Ejemplo — Integral compuesta</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>Calcula \(\displaystyle\int \frac{2x}{x^2+1}\,dx\)</p>
+    <div class="step-line"><span class="arrow">→</span>Identificamos: \(f = x^2+1\), \(f' = 2x\). Es de la forma \(\displaystyle\int \frac{f'}{f}\,dx\)</div>
+    <div class="step-line"><span class="arrow">→</span>Resultado: \(\ln|x^2+1|+C\)</div>
+  </div>
+
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>Calcula \(\displaystyle\int (3x^2+1)^4\cdot 6x\,dx\)</p>
+    <div class="step-line"><span class="arrow">→</span>Identificamos: \(f = 3x^2+1\), \(f' = 6x\). Es de la forma \(\displaystyle\int f^n\cdot f'\,dx\)</div>
+    <div class="step-line"><span class="arrow">→</span>Resultado: \(\dfrac{(3x^2+1)^5}{5}+C\)</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     SECCIÓN 2 · POR PARTES
+══════════════════════════════════ -->
+<div id="partes" class="section">
+  <h2 class="section-title"><span class="num">02</span>Integración por Partes</h2>
+  <p class="section-intro">Se aplica cuando el integrando es un <strong>producto de dos funciones</strong> que no puede resolverse como integral compuesta. Se basa en la derivada del producto.</p>
+
+  <div class="formula-block">
+    <span class="formula-label">Fórmula</span>
+    \[\int u\,dv = u\cdot v - \int v\,du\]
+  </div>
+
+  <h3>Regla de los ALPES — Elección de u</h3>
+  <p>La función a elegir como <strong>u</strong> es la que aparece más a la izquierda en la siguiente clasificación:</p>
+
+  <div class="alpes-grid">
+    <div class="alpes-cell alpes-a">
+      <span class="alpes-letter">A</span>
+      <span class="alpes-word">Arco…</span>
+      <span class="alpes-example">arcsen, arccos, arctg</span>
+    </div>
+    <div class="alpes-cell alpes-l">
+      <span class="alpes-letter">L</span>
+      <span class="alpes-word">Logarítm.</span>
+      <span class="alpes-example">ln x, log x</span>
+    </div>
+    <div class="alpes-cell alpes-p">
+      <span class="alpes-letter">P</span>
+      <span class="alpes-word">Polinomios</span>
+      <span class="alpes-example">x, x², x³…</span>
+    </div>
+    <div class="alpes-cell alpes-e">
+      <span class="alpes-letter">E</span>
+      <span class="alpes-word">Exponenc.</span>
+      <span class="alpes-example">eˣ, 2ˣ…</span>
+    </div>
+    <div class="alpes-cell alpes-s">
+      <span class="alpes-letter">S</span>
+      <span class="alpes-word">Seno/Cos/Tg</span>
+      <span class="alpes-example">sen, cos, tg</span>
+    </div>
+  </div>
+
+  <div class="card tip">
+    <div class="card-title">⚡ Casos especiales</div>
+    <ul style="list-style:disc;padding-left:1.5rem;">
+      <li>Si <strong>solo hay una función arco…</strong> o <strong>logarítmica</strong>, se toma como <em>u</em> y <em>dv = dx</em>.</li>
+      <li>A veces hay que aplicar por partes <strong>dos veces</strong> (ej. \(\int x^2 e^x\,dx\)).</li>
+      <li>A veces la integral aparece en ambos lados y se <strong>despeja algebraicamente</strong> (ej. \(\int e^x \text{sen}\,x\,dx\)).</li>
+    </ul>
+  </div>
+
+  <h3>Método paso a paso</h3>
+  <ol class="steps">
+    <li>Identifica los dos factores del producto en el integrando.</li>
+    <li>Aplica la regla ALPES para elegir cuál es <strong>u</strong>; el resto (con el <em>dx</em>) es <strong>dv</strong>.</li>
+    <li>Calcula <em>du</em> derivando <em>u</em>.</li>
+    <li>Calcula <em>v</em> integrando <em>dv</em>.</li>
+    <li>Aplica la fórmula: \(\int u\,dv = uv - \int v\,du\).</li>
+    <li>Resuelve la nueva integral resultante (si es inmediata, ya está).</li>
+  </ol>
+
+  <hr class="divider">
+
+  <h3>Ejemplo 1 — Polinomio × Exponencial</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto — PAU tipo</div>
+    <p>\(\displaystyle\int x\cdot e^x\,dx\)</p>
+    <p>ALPES: P antes que E → \(u = x\)</p>
+    <div class="grid-2">
+      <div>
+        <p>\(u = x \Rightarrow du = dx\)</p>
+        <p>\(dv = e^x\,dx \Rightarrow v = e^x\)</p>
+      </div>
+      <div class="formula-block" style="margin:0">
+        \[= x\cdot e^x - \int e^x\,dx = x\cdot e^x - e^x + C\]
+        \[= e^x(x-1)+C\]
+      </div>
+    </div>
+  </div>
+
+  <h3>Ejemplo 2 — Polinomio × Trigonométrica</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>\(\displaystyle\int x\cdot\cos x\,dx\)</p>
+    <p>ALPES: P antes que S → \(u = x\)</p>
+    <div class="grid-2">
+      <div>
+        <p>\(u = x \Rightarrow du = dx\)</p>
+        <p>\(dv = \cos x\,dx \Rightarrow v = \text{sen}\,x\)</p>
+      </div>
+      <div class="formula-block" style="margin:0">
+        \[= x\,\text{sen}\,x - \int \text{sen}\,x\,dx\]
+        \[= x\,\text{sen}\,x + \cos x + C\]
+      </div>
+    </div>
+  </div>
+
+  <h3>Ejemplo 3 — Solo logarítmica</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>\(\displaystyle\int \ln x\,dx\)</p>
+    <p>Solo hay logarítmica → \(u = \ln x\), \(dv = dx\)</p>
+    <div class="grid-2">
+      <div>
+        <p>\(u = \ln x \Rightarrow du = \dfrac{1}{x}dx\)</p>
+        <p>\(dv = dx \Rightarrow v = x\)</p>
+      </div>
+      <div class="formula-block" style="margin:0">
+        \[= x\ln x - \int x\cdot\frac{1}{x}\,dx\]
+        \[= x\ln x - x + C\]
+      </div>
+    </div>
+  </div>
+
+  <h3>Ejemplo 4 — Aplicación dos veces (PAU habitual)</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>\(\displaystyle\int x^2 e^x\,dx\)</p>
+    <p><strong>1ª aplicación:</strong> \(u=x^2,\; dv=e^x dx \Rightarrow x^2 e^x - 2\int x\,e^x\,dx\)</p>
+    <p><strong>2ª aplicación:</strong> sobre \(\int x\,e^x\,dx = e^x(x-1)\) (ver Ejemplo 1)</p>
+    <div class="formula-block">
+      \[\int x^2 e^x\,dx = x^2 e^x - 2e^x(x-1)+C = e^x(x^2-2x+2)+C\]
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     SECCIÓN 3 · INTEGRAL DEFINIDA
+══════════════════════════════════ -->
+<div id="definida" class="section">
+  <h2 class="section-title"><span class="num">03</span>Integral Definida</h2>
+  <p class="section-intro">La integral definida extiende el concepto de integral indefinida a un intervalo concreto <em>[a, b]</em> y tiene interpretación geométrica directa como área.</p>
+
+  <h3>Regla de Barrow</h3>
+  <div class="card gold">
+    <div class="card-title">Teorema Fundamental del Cálculo</div>
+    <p>Si \(F\) es una primitiva de \(f\) en \([a,b]\), entonces:</p>
+    <div class="formula-block" style="margin-top:0.75rem">
+      \[\int_a^b f(x)\,dx = \Big[F(x)\Big]_a^b = F(b) - F(a)\]
+    </div>
+  </div>
+
+  <div class="note">Añadir la constante de integración C <strong>no es necesario</strong> en la integral definida, pues se cancela en F(b) − F(a).</div>
+
+  <h3>Propiedades de la integral definida</h3>
+  <table class="math-table">
+    <thead><tr><th>Propiedad</th><th>Expresión</th></tr></thead>
+    <tbody>
+      <tr><td>Linealidad</td><td>\(\displaystyle\int_a^b [f\pm g]\,dx = \int_a^b f\,dx \pm \int_a^b g\,dx\)</td></tr>
+      <tr><td>Factor constante</td><td>\(\displaystyle\int_a^b k\cdot f\,dx = k\int_a^b f\,dx\)</td></tr>
+      <tr><td>Extremos iguales</td><td>\(\displaystyle\int_a^a f\,dx = 0\)</td></tr>
+      <tr><td>Inversión de límites</td><td>\(\displaystyle\int_a^b f\,dx = -\int_b^a f\,dx\)</td></tr>
+      <tr><td>Aditividad</td><td>\(\displaystyle\int_a^b f\,dx = \int_a^c f\,dx + \int_c^b f\,dx\)</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+
+  <h3>Ejemplo — Regla de Barrow</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>Calcula \(\displaystyle\int_1^3 (2x+1)\,dx\)</p>
+    <div class="step-line"><span class="arrow">1</span>Primitiva: \(F(x)=x^2+x\)</div>
+    <div class="step-line"><span class="arrow">2</span>Barrow: \(\Big[x^2+x\Big]_1^3 = (9+3)-(1+1) = 12-2 = 10\)</div>
+  </div>
+
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>Calcula \(\displaystyle\int_0^{\pi/2} \cos x\,dx\)</p>
+    <div class="step-line"><span class="arrow">1</span>Primitiva: \(F(x)=\text{sen}\,x\)</div>
+    <div class="step-line"><span class="arrow">2</span>Barrow: \(\Big[\text{sen}\,x\Big]_0^{\pi/2} = \text{sen}\!\left(\frac{\pi}{2}\right)-\text{sen}(0) = 1-0 = 1\)</div>
+  </div>
+
+  <hr class="divider">
+
+  <h3>Integral definida con integrales por partes</h3>
+  <p>Se aplica primero por partes para obtener la primitiva \(F(x)\), y luego se evalúa con Barrow:</p>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>Calcula \(\displaystyle\int_0^1 x\,e^x\,dx\)</p>
+    <div class="step-line"><span class="arrow">1</span>Primitiva (por partes): \(F(x)=e^x(x-1)\) &nbsp;(ver sección anterior)</div>
+    <div class="step-line"><span class="arrow">2</span>Barrow: \(\Big[e^x(x-1)\Big]_0^1 = e^1(0) - e^0(-1) = 0+1 = 1\)</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     SECCIÓN 4 · ÁREAS
+══════════════════════════════════ -->
+<div id="areas" class="section">
+  <h2 class="section-title"><span class="num">04</span>Cálculo de Áreas</h2>
+  <p class="section-intro">La integral definida permite calcular áreas de regiones planas. El cuidado con los signos es esencial: la integral puede dar negativa si la función es negativa en el intervalo.</p>
+
+  <h3>Área bajo una curva y el eje OX</h3>
+  <div class="card gold">
+    <div class="card-title">Fórmula — Una función</div>
+    <p>Área entre \(y = f(x)\) y el eje OX en \([a,b]\):</p>
+    <div class="formula-block" style="margin-top:0.75rem">
+      \[A = \int_a^b |f(x)|\,dx\]
+    </div>
+  </div>
+
+  <div class="note">Si \(f(x) \geq 0\) en todo \([a,b]\): \(A = \int_a^b f(x)\,dx\). Si \(f\) cambia de signo, hay que <strong>partir el intervalo</strong> en los ceros de \(f\) y sumar los valores absolutos.</div>
+
+  <h3>Método cuando f cambia de signo</h3>
+  <ol class="steps">
+    <li>Calcula las raíces de \(f(x)=0\) en \([a,b]\). Sean \(c_1, c_2,\ldots\)</li>
+    <li>Divide el intervalo en subintervalos: \([a,c_1],\,[c_1,c_2],\ldots\)</li>
+    <li>Calcula cada integral parcial con Barrow.</li>
+    <li>\(A = |I_1| + |I_2| + \cdots\) (suma de valores absolutos).</li>
+  </ol>
+
+  <hr class="divider">
+
+  <h3>Área entre dos curvas</h3>
+  <div class="card teal">
+    <div class="card-title">Fórmula — Dos funciones</div>
+    <p>Área entre \(f(x)\) (arriba) y \(g(x)\) (abajo) en \([a,b]\):</p>
+    <div class="formula-block" style="margin-top:0.75rem">
+      \[A = \int_a^b [f(x)-g(x)]\,dx\]
+    </div>
+    <p style="font-size:0.88rem;margin-top:0.5rem;">donde \(a\) y \(b\) son los puntos de corte entre ambas curvas.</p>
+  </div>
+
+  <h3>Método para área entre dos curvas</h3>
+  <ol class="steps">
+    <li>Iguala \(f(x)=g(x)\) y resuelve para obtener los puntos de corte \(a\) y \(b\).</li>
+    <li>Comprueba cuál función está por encima: evalúa en un punto interior.</li>
+    <li>Integra la diferencia: \(\displaystyle\int_a^b [f(x)-g(x)]\,dx\)</li>
+    <li>El resultado debe ser positivo. Si no, intercambia \(f\) y \(g\).</li>
+  </ol>
+
+  <h3>Ejemplo — Área entre parábola y recta</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto — PAU tipo</div>
+    <p>Calcula el área encerrada entre \(f(x)=x\) y \(g(x)=x^2\).</p>
+    <div class="step-line"><span class="arrow">1</span><strong>Cortes:</strong> \(x = x^2 \Rightarrow x(x-1)=0 \Rightarrow x=0,\;x=1\)</div>
+    <div class="step-line"><span class="arrow">2</span><strong>¿Quién va arriba?</strong> En \(x=\tfrac{1}{2}\): \(f=\tfrac{1}{2} > g=\tfrac{1}{4}\) → \(f(x)=x\) arriba</div>
+    <div class="step-line"><span class="arrow">3</span><strong>Integral:</strong></div>
+    <div class="formula-block">
+      \[A = \int_0^1 (x-x^2)\,dx = \left[\frac{x^2}{2}-\frac{x^3}{3}\right]_0^1 = \frac{1}{2}-\frac{1}{3} = \frac{1}{6}\text{ u}^2\]
+    </div>
+  </div>
+
+  <h3>Ejemplo — Función con cambio de signo</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>Calcula el área entre \(f(x)=x^2-1\) y el eje OX en \([-1,2]\).</p>
+    <div class="step-line"><span class="arrow">1</span>Ceros: \(x^2-1=0 \Rightarrow x=\pm 1\). En \([-1,1]\), \(f\leq 0\); en \([1,2]\), \(f\geq 0\).</div>
+    <div class="formula-block">
+      \[A = \left|\int_{-1}^{1}(x^2-1)\,dx\right| + \int_1^2(x^2-1)\,dx\]
+      \[= \left|\left[-\frac{4}{3}\right]\right| + \frac{4}{3} = \frac{4}{3}+\frac{4}{3} = \frac{8}{3}\text{ u}^2\]
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════
+     SECCIÓN 5 · VOLÚMENES
+══════════════════════════════════ -->
+<div id="volumenes" class="section">
+  <h2 class="section-title"><span class="num">05</span>Volumen de Revolución</h2>
+  <p class="section-intro">Al girar una curva \(y=f(x)\) alrededor del eje OX se genera un sólido tridimensional cuyo volumen se calcula mediante la integral de la sección circular.</p>
+
+  <h3>Una función — Giro alrededor de OX</h3>
+  <div class="card gold">
+    <div class="card-title">Fórmula — Una función</div>
+    <div class="formula-block" style="margin-top:0.75rem">
+      \[V = \pi\int_a^b [f(x)]^2\,dx\]
+    </div>
+  </div>
+
+  <p>Cada sección perpendicular al eje OX es un círculo de radio \(f(x)\), área \(\pi[f(x)]^2\).</p>
+
+  <h3>Ejemplo 1 — Genera un cono</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>Calcula el volumen del sólido generado al girar \(f(x)=\dfrac{6}{5}x\) alrededor del eje OX en \([0,5]\).</p>
+    <div class="formula-block">
+      \[V = \pi\int_0^5\left(\frac{6}{5}x\right)^2dx = \pi\cdot\frac{36}{25}\int_0^5 x^2\,dx = \frac{36\pi}{25}\left[\frac{x^3}{3}\right]_0^5\]
+      \[= \frac{36\pi}{25}\cdot\frac{125}{3} = 60\pi\text{ u}^3\]
+    </div>
+    <div class="note">Comprobación: fórmula del cono → \(V=\tfrac{1}{3}\pi r^2 h = \tfrac{1}{3}\pi\cdot 36\cdot 5 = 60\pi\) ✓</div>
+  </div>
+
+  <h3>Ejemplo 2 — Genera un tronco de cono</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto</div>
+    <p>Calcula el volumen del sólido generado al girar \(f(x)=\dfrac{2}{3}x+\dfrac{1}{3}\) alrededor del eje OX en \([1,4]\).</p>
+    <div class="formula-block">
+      \[V = \pi\int_1^4\left(\frac{2x+1}{3}\right)^2dx = \frac{\pi}{9}\int_1^4(2x+1)^2\,dx\]
+      \[= \frac{\pi}{9}\left[\frac{(2x+1)^3}{6}\right]_1^4 = \frac{\pi}{54}(729-27) = 13\pi\text{ u}^3\]
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <h3>Dos funciones — Giro alrededor de OX</h3>
+  <div class="card rust">
+    <div class="card-title">Fórmula — Dos funciones (arandela)</div>
+    <p>Si \(f(x)\geq g(x)\geq 0\) en \([a,b]\):</p>
+    <div class="formula-block" style="margin-top:0.75rem">
+      \[V = \pi\int_a^b\left\{[f(x)]^2-[g(x)]^2\right\}dx\]
+    </div>
+    <p style="font-size:0.88rem;margin-top:0.5rem;">donde \(a,b\) son los puntos de corte entre las dos funciones.</p>
+  </div>
+
+  <h3>Ejemplo — Volumen entre dos curvas</h3>
+  <div class="example-box">
+    <div class="example-tag">Ejemplo resuelto — PAU tipo</div>
+    <p>Calcula el volumen generado por las curvas \(f(x)=x\) y \(g(x)=x^2\) al girar alrededor del eje OX.</p>
+    <div class="step-line"><span class="arrow">1</span><strong>Cortes:</strong> \(x=x^2 \Rightarrow x=0,\;x=1\)</div>
+    <div class="step-line"><span class="arrow">2</span>\(f(x)=x \geq g(x)=x^2\) en \([0,1]\) (arriba la recta)</div>
+    <div class="formula-block">
+      \[V = \pi\int_0^1\left(x^2-x^4\right)dx = \pi\left[\frac{x^3}{3}-\frac{x^5}{5}\right]_0^1\]
+      \[= \pi\left(\frac{1}{3}-\frac{1}{5}\right) = \frac{2\pi}{15}\text{ u}^3\]
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <h3>Resumen de fórmulas de volumen</h3>
+  <table class="math-table">
+    <thead><tr><th>Caso</th><th>Fórmula</th><th>Nota</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Una función — eje OX</td>
+        <td>\(\displaystyle V=\pi\int_a^b[f(x)]^2\,dx\)</td>
+        <td>Genera sólido macizo</td>
+      </tr>
+      <tr>
+        <td>Dos funciones — eje OX</td>
+        <td>\(\displaystyle V=\pi\int_a^b\{[f]^2-[g]^2\}\,dx\)</td>
+        <td>Genera arandela hueca</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+<!-- ══════════════════════════════════
+     SECCIÓN 6 · FORMULARIO
+══════════════════════════════════ -->
+<div id="cheatsheet" class="section">
+  <h2 class="section-title"><span class="num">📋</span>Formulario PAU</h2>
+  <p class="section-intro">Resumen de todas las fórmulas exigibles en la PAU Andalucía según criterios LOMLOE.</p>
+
+  <div class="grid-2">
+    <div class="cheat-group">
+      <h4>Integrales potencial y logarítmica</h4>
+      <div class="formula-block">
+        \[\int x^n\,dx = \tfrac{x^{n+1}}{n+1}+C\quad(n\neq -1)\]
+        \[\int \tfrac{1}{x}\,dx = \ln|x|+C\]
+        \[\int \tfrac{f'}{f}\,dx = \ln|f|+C\]
+      </div>
+    </div>
+    <div class="cheat-group">
+      <h4>Exponenciales</h4>
+      <div class="formula-block">
+        \[\int e^x\,dx = e^x+C\]
+        \[\int f'e^f\,dx = e^f+C\]
+        \[\int a^x\,dx = \tfrac{a^x}{\ln a}+C\]
+      </div>
+    </div>
+    <div class="cheat-group">
+      <h4>Trigonométricas</h4>
+      <div class="formula-block">
+        \[\int \cos x\,dx = \text{sen}\,x+C\]
+        \[\int \text{sen}\,x\,dx = -\cos x+C\]
+        \[\int \tfrac{1}{\cos^2 x}\,dx = \text{tg}\,x+C\]
+      </div>
+    </div>
+    <div class="cheat-group">
+      <h4>Arco seno y arco tangente</h4>
+      <div class="formula-block">
+        \[\int \tfrac{1}{\sqrt{a^2-x^2}}\,dx = \arcsen\tfrac{x}{a}+C\]
+        \[\int \tfrac{1}{a^2+x^2}\,dx = \tfrac{1}{a}\text{arctg}\tfrac{x}{a}+C\]
+      </div>
+    </div>
+    <div class="cheat-group">
+      <h4>Integración por partes</h4>
+      <div class="formula-block">
+        \[\int u\,dv = uv - \int v\,du\]
+      </div>
+      <p style="font-size:0.85rem;margin-top:0.5rem;padding:0 0.5rem">ALPES: <strong>A</strong>rco → <strong>L</strong>og → <strong>P</strong>olinomio → <strong>E</strong>xp → <strong>S</strong>eno/cos</p>
+    </div>
+    <div class="cheat-group">
+      <h4>Regla de Barrow</h4>
+      <div class="formula-block">
+        \[\int_a^b f(x)\,dx = \Big[F(x)\Big]_a^b = F(b)-F(a)\]
+      </div>
+    </div>
+    <div class="cheat-group">
+      <h4>Áreas — una función</h4>
+      <div class="formula-block">
+        \[A = \int_a^b |f(x)|\,dx\]
+      </div>
+    </div>
+    <div class="cheat-group">
+      <h4>Áreas — dos funciones</h4>
+      <div class="formula-block">
+        \[A = \int_a^b [f(x)-g(x)]\,dx\]
+        <div style="font-size:0.8rem;margin-top:0.4rem;color:#a09070">(f arriba, g abajo; a,b puntos de corte)</div>
+      </div>
+    </div>
+    <div class="cheat-group">
+      <h4>Volumen — una función</h4>
+      <div class="formula-block">
+        \[V = \pi\int_a^b [f(x)]^2\,dx\]
+      </div>
+    </div>
+    <div class="cheat-group">
+      <h4>Volumen — dos funciones</h4>
+      <div class="formula-block">
+        \[V = \pi\int_a^b\{[f(x)]^2-[g(x)]^2\}\,dx\]
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="card tip">
+    <div class="card-title">🎯 Estrategia PAU — Integración</div>
+    <ol class="steps">
+      <li>Lee si piden integral <strong>indefinida</strong> (primitiva) o <strong>definida</strong> (número).</li>
+      <li>Intenta reconocer forma <strong>inmediata</strong> o <strong>compuesta</strong> directamente.</li>
+      <li>Si hay un <strong>producto</strong> de funciones distintas → prueba <strong>por partes</strong> (ALPES).</li>
+      <li>En aplicaciones geométricas: <strong>calcula los cortes primero</strong>, luego la integral.</li>
+      <li>En áreas con cambio de signo: <strong>parte el intervalo</strong> y suma valores absolutos.</li>
+      <li>En volúmenes: <strong>identifica si es una o dos funciones</strong> y aplica la fórmula correcta.</li>
+    </ol>
+  </div>
+</div>
+
+</main>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\[', right: '\\]', display: true},
+      {left: '$', right: '$', display: false},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false
+  });
+});
+</script>
+</body>
+</html>
